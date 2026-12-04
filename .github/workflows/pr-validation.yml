@@ -1,0 +1,38 @@
+name: Validate pull request
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require an allowed title prefix
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ! "$PR_TITLE" =~ ^(fix:|feat:|major:)[[:space:]]+.+$ ]]; then
+            echo "::error::Pull request titles must start with 'fix: ', 'feat: ', or 'major: '."
+            exit 1
+          fi
+
+  validate-branches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a feature branch targeting main or develop
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ "$BASE_BRANCH" != "main" && "$BASE_BRANCH" != "develop" ]]; then
+            echo "::error::Pull requests must target main or develop."
+            exit 1
+          fi
+          if [[ "$HEAD_BRANCH" == "main" || "$HEAD_BRANCH" == "develop" ]]; then
+            echo "::error::Pull requests must originate from a separate branch, not main or develop."
+            exit 1
+          fi
