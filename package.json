@@ -5,8 +5,10 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "node scripts/build.mjs",
+    "initialize": "node scripts/initialize.mjs",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:initialize": "node --test scripts/initialize.test.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

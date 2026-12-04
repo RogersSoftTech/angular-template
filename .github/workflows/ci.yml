@@ -1,0 +1,24 @@
+name: Angular CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.3'
+          cache: npm
+      - name: Test initializer
+        if: ${{ hashFiles('.angular-template-initialized') == '' }}
+        run: npm run test:initialize
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npm run build

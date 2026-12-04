@@ -1,0 +1,74 @@
+name: Initialize project
+
+on:
+  create:
+  push:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: initialize-project
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    if: >-
+      github.repository != 'RogersSoftTech/angular-template' &&
+      (github.event_name == 'schedule' ||
+       github.event_name == 'workflow_dispatch' ||
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.3'
+      - name: Initialize from repository name
+        id: initialize
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node scripts/initialize.mjs --if-needed "$REPOSITORY_NAME"
+          if git diff --quiet -- package.json package-lock.json angular.json src/index.html src/app/app.ts src/app/app.spec.ts README.md; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then exit "$status"; fi
+          fi
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ "$(git rev-list --count HEAD)" != "1" ]; then
+            echo "::error::Automatic initialization requires a fresh repository with one commit. Run this workflow manually to initialize a checked template."
+            exit 1
+          fi
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+      - name: Install dependencies
+        if: steps.initialize.outputs.needed == 'true'
+        run: npm ci
+      - name: Test and build
+        if: steps.initialize.outputs.needed == 'true'
+        run: |
+          npm test -- --watch=false
+          npm run build
+      - name: Commit initialized project
+        if: steps.initialize.outputs.needed == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git add -- .angular-template-initialized package.json package-lock.json angular.json src/index.html src/app/app.ts src/app/app.spec.ts README.md
+          if git diff --cached --quiet; then
+            echo "No initialization changes to commit."
+            exit 0
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then exit "$status"; fi
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Initialize Angular project"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
