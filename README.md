@@ -75,5 +75,13 @@ initializer without installing dependencies. Install dependencies with
 `npm run build` for a production build. The browser build is written to
 `dist/app/browser`.
 
+New apps start on the latest released version of Angular. This template may be
+behind it, so update a new project before you build on it, and commit the
+result:
+
+```sh
+npx ng update @angular/core @angular/cli
+```
+
 Build the interface with standard HTML controls and your own styles. Don't add
 PrimeNG: its current versions need a paid license.
