@@ -1,15 +1,10 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import Aura from '@primeuix/themes/aura';
-import { providePrimeNG } from 'primeng/config';
 import { routes } from './app.routes';
-
-declare const __PRIMENG_LICENSE__: string;
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    providePrimeNG({ license: __PRIMENG_LICENSE__, theme: { preset: Aura } }),
   ],
 };

@@ -75,8 +75,5 @@ initializer without installing dependencies. Install dependencies with
 `npm run build` for a production build. The browser build is written to
 `dist/app/browser`.
 
-PrimeNG uses the `PRIMENG_LICENSE` environment variable during production
-builds. Set it locally when needed; the development server runs without a
-license by default. CI and deployment use the default empty value. A project
-that needs a license can customize its build workflow; values compiled into
-browser assets are visible to users and must not be treated as secrets.
+Build the interface with standard HTML controls and your own styles. Don't add
+PrimeNG: its current versions need a paid license.
